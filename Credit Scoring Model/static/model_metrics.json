@@ -1,0 +1,32 @@
+{
+  "best_model": "Random Forest",
+  "models": {
+    "Logistic Regression": {
+      "accuracy": 0.9697,
+      "roc_auc": 1.0,
+      "precision": 0.971,
+      "recall": 0.9697,
+      "f1_score": 0.9689
+    },
+    "Random Forest": {
+      "accuracy": 0.9697,
+      "roc_auc": 1.0,
+      "precision": 0.971,
+      "recall": 0.9697,
+      "f1_score": 0.9689
+    }
+  },
+  "dataset_records": 164,
+  "target_classes": [
+    "Average",
+    "High",
+    "Low"
+  ],
+  "chart_path": "img/model_comparison.svg",
+  "chart_paths": {
+    "model_comparison": "img/model_comparison.svg",
+    "confusion_matrix": "img/confusion_matrix.svg",
+    "feature_importance": "img/feature_importance.svg",
+    "roc_curve": "img/roc_curve.svg"
+  }
+}

@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Credit Scoring Intelligence Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-group">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <div>
+                    <h1>Credit Scoring AI</h1>
+                    <p class="subtitle">Machine Learning Predictive Risk Assessment</p>
+                </div>
+            </div>
+            <div class="header-badges">
+                <span class="status-pill"><span class="pulse-dot"></span> Model Active (v2.0)</span>
+                <span class="accuracy-badge"><i class="fa-solid fa-bolt"></i> 96.97% Accuracy</span>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="nav-tabs">
+            <button class="tab-btn active" id="tab-assessment" onclick="switchTab('assessment')">
+                <i class="fa-solid fa-calculator"></i> Applicant Assessment
+            </button>
+            <button class="tab-btn" id="tab-analytics" onclick="switchTab('analytics')">
+                <i class="fa-solid fa-chart-line"></i> Model Performance & Metrics
+            </button>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="content-area">
+            <!-- TAB 1: Assessment Form & Results -->
+            <section id="section-assessment" class="tab-section active">
+                <div class="grid-container">
+                    <!-- Left Column: Input Form -->
+                    <div class="card form-card">
+                        <div class="card-header">
+                            <h2><i class="fa-solid fa-user-gear"></i> Applicant Profile Details</h2>
+                            <p>Adjust parameters to calculate real-time credit score</p>
+                        </div>
+
+                        <form id="credit-form" onsubmit="event.preventDefault(); runPrediction();">
+                            <div class="form-row">
+                                <!-- Age Input -->
+                                <div class="form-group">
+                                    <label for="age"><i class="fa-solid fa-cake-candles"></i> Age: <span id="age-val" class="highlight-text">35</span> yrs</label>
+                                    <input type="range" id="age" name="age" min="18" max="90" value="35" oninput="updateFormPreviews()">
+                                </div>
+
+                                <!-- Gender Selection -->
+                                <div class="form-group">
+                                    <label for="gender"><i class="fa-solid fa-venus-mars"></i> Gender</label>
+                                    <select id="gender" name="gender" onchange="updateFormPreviews()">
+                                        <option value="Female">Female</option>
+                                        <option value="Male">Male</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Annual Income Input -->
+                            <div class="form-group">
+                                <label for="income"><i class="fa-solid fa-dollar-sign"></i> Annual Income: <span id="income-val" class="highlight-text">$75,000</span></label>
+                                <input type="range" id="income" name="income" min="15000" max="250000" step="2500" value="75000" oninput="updateFormPreviews()">
+                            </div>
+
+                            <div class="form-row">
+                                <!-- Education Level -->
+                                <div class="form-group">
+                                    <label for="education"><i class="fa-solid fa-graduation-cap"></i> Education Level</label>
+                                    <select id="education" name="education" onchange="updateFormPreviews()">
+                                        <option value="High School Diploma">High School Diploma</option>
+                                        <option value="Associate's Degree">Associate's Degree</option>
+                                        <option value="Bachelor's Degree" selected>Bachelor's Degree</option>
+                                        <option value="Master's Degree">Master's Degree</option>
+                                        <option value="Doctorate">Doctorate</option>
+                                    </select>
+                                </div>
+
+                                <!-- Marital Status -->
+                                <div class="form-group">
+                                    <label for="marital_status"><i class="fa-solid fa-heart"></i> Marital Status</label>
+                                    <select id="marital_status" name="marital_status" onchange="updateFormPreviews()">
+                                        <option value="Single">Single</option>
+                                        <option value="Married" selected>Married</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <!-- Number of Children -->
+                                <div class="form-group">
+                                    <label for="children"><i class="fa-solid fa-child"></i> Dependent Children: <span id="children-val" class="highlight-text">1</span></label>
+                                    <input type="range" id="children" name="children" min="0" max="6" value="1" oninput="updateFormPreviews()">
+                                </div>
+
+                                <!-- Home Ownership -->
+                                <div class="form-group">
+                                    <label for="home_ownership"><i class="fa-solid fa-house"></i> Home Ownership</label>
+                                    <select id="home_ownership" name="home_ownership" onchange="updateFormPreviews()">
+                                        <option value="Owned" selected>Owned</option>
+                                        <option value="Rented">Rented</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Real-time Engineered Features Preview Box -->
+                            <div class="feature-preview-box">
+                                <div class="preview-item">
+                                    <span class="label"><i class="fa-solid fa-people-roof"></i> Estimated Household Size</span>
+                                    <span id="preview-household-size" class="val">3 members</span>
+                                </div>
+                                <div class="preview-divider"></div>
+                                <div class="preview-item">
+                                    <span class="label"><i class="fa-solid fa-scale-balanced"></i> Income Per Capita</span>
+                                    <span id="preview-per-capita" class="val">$25,000 / yr</span>
+                                </div>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <button type="submit" id="predict-btn" class="btn-primary">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Evaluate Credit Risk
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Right Column: Results & Analysis -->
+                    <div class="card results-card">
+                        <div class="card-header">
+                            <h2><i class="fa-solid fa-square-poll-vertical"></i> Assessment Results</h2>
+                            <p>Model classification and risk breakdown</p>
+                        </div>
+
+                        <!-- Initial Placeholder State -->
+                        <div id="results-placeholder" class="placeholder-box">
+                            <div class="placeholder-icon">
+                                <i class="fa-solid fa-chart-pie"></i>
+                            </div>
+                            <h3>Ready for Assessment</h3>
+                            <p>Configure the applicant profile details on the left and click <strong>Evaluate Credit Risk</strong> to view ML rating.</p>
+                        </div>
+
+                        <!-- Active Result View (hidden by default) -->
+                        <div id="results-content" class="results-content hidden">
+                            <!-- Giant Score Badge -->
+                            <div id="score-badge" class="score-badge badge-high">
+                                <div class="badge-header">Predicted Creditworthiness</div>
+                                <div id="score-label" class="badge-title">HIGH</div>
+                                <div id="score-subtext" class="badge-subtext">Low Default Probability</div>
+                            </div>
+
+                            <!-- Probability Bar Breakdown -->
+                            <div class="prob-section">
+                                <h3><i class="fa-solid fa-sliders"></i> Class Confidence Distribution</h3>
+                                
+                                <div class="prob-bar-item">
+                                    <div class="prob-info">
+                                        <span class="class-label label-high"><i class="fa-solid fa-circle-check"></i> High Credit</span>
+                                        <span id="prob-high-val" class="prob-pct">0%</span>
+                                    </div>
+                                    <div class="bar-track">
+                                        <div id="bar-high" class="bar-fill fill-high" style="width: 0%;"></div>
+                                    </div>
+                                </div>
+
+                                <div class="prob-bar-item">
+                                    <div class="prob-info">
+                                        <span class="class-label label-avg"><i class="fa-solid fa-circle-minus"></i> Average Credit</span>
+                                        <span id="prob-avg-val" class="prob-pct">0%</span>
+                                    </div>
+                                    <div class="bar-track">
+                                        <div id="bar-avg" class="bar-fill fill-avg" style="width: 0%;"></div>
+                                    </div>
+                                </div>
+
+                                <div class="prob-bar-item">
+                                    <div class="prob-info">
+                                        <span class="class-label label-low"><i class="fa-solid fa-triangle-exclamation"></i> Low Credit</span>
+                                        <span id="prob-low-val" class="prob-pct">0%</span>
+                                    </div>
+                                    <div class="bar-track">
+                                        <div id="bar-low" class="bar-fill fill-low" style="width: 0%;"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Key Financial Drivers -->
+                            <div class="insights-section">
+                                <h3><i class="fa-solid fa-lightbulb"></i> Financial Drivers & Insights</h3>
+                                <ul id="insights-list" class="insights-list">
+                                    <!-- Dynamic items -->
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: Model Performance & Metrics -->
+            <section id="section-analytics" class="tab-section hidden">
+                <div class="analytics-grid">
+                    <!-- Stat Card 1: Accuracy -->
+                    <div class="card stat-card">
+                        <div class="stat-icon icon-emerald"><i class="fa-solid fa-bullseye"></i></div>
+                        <div class="stat-details">
+                            <span class="stat-title">Overall Accuracy</span>
+                            <span id="metric-accuracy" class="stat-value">96.97%</span>
+                            <span class="stat-subtitle">Stratified 80/20 Test Split</span>
+                        </div>
+                    </div>
+
+                    <!-- Stat Card 2: ROC-AUC -->
+                    <div class="card stat-card">
+                        <div class="stat-icon icon-blue"><i class="fa-solid fa-chart-area"></i></div>
+                        <div class="stat-details">
+                            <span class="stat-title">Multi-class ROC-AUC</span>
+                            <span id="metric-roc-auc" class="stat-value">1.000</span>
+                            <span class="stat-subtitle">One-vs-Rest Evaluation</span>
+                        </div>
+                    </div>
+
+                    <!-- Stat Card 3: Weighted F1 -->
+                    <div class="card stat-card">
+                        <div class="stat-icon icon-purple"><i class="fa-solid fa-scale-balanced"></i></div>
+                        <div class="stat-details">
+                            <span class="stat-title">Weighted F1-Score</span>
+                            <span id="metric-f1" class="stat-value">0.970</span>
+                            <span class="stat-subtitle">Harmonic Mean of Precision & Recall</span>
+                        </div>
+                    </div>
+
+                    <!-- Stat Card 4: Dataset Size -->
+                    <div class="card stat-card">
+                        <div class="stat-icon icon-amber"><i class="fa-solid fa-database"></i></div>
+                        <div class="stat-details">
+                            <span class="stat-title">Dataset Size</span>
+                            <span id="metric-records" class="stat-value">164 Profiles</span>
+                            <span class="stat-subtitle">Demographic & Financial History</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card full-width-card mt-4">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-chart-column"></i> Logistic Regression vs Random Forest</h2>
+                        <p>Latest training comparison by Accuracy and ROC-AUC</p>
+                    </div>
+                    <div class="comparison-graph">
+                        <img
+                            id="model-comparison-chart"
+                            src="{{ url_for('static', filename='img/model_comparison.svg') }}"
+                            alt="Model comparison chart for Logistic Regression and Random Forest"
+                        >
+                    </div>
+                </div>
+
+                <div class="model-graphs-grid mt-4">
+                    <div class="card graph-card">
+                        <div class="card-header">
+                            <h2><i class="fa-solid fa-table-cells"></i> Confusion Matrix</h2>
+                            <p>Actual vs predicted credit score classes</p>
+                        </div>
+                        <div class="comparison-graph">
+                            <img
+                                id="confusion-matrix-chart"
+                                src="{{ url_for('static', filename='img/confusion_matrix.svg') }}"
+                                alt="Confusion matrix chart"
+                            >
+                        </div>
+                    </div>
+
+                    <div class="card graph-card">
+                        <div class="card-header">
+                            <h2><i class="fa-solid fa-ranking-star"></i> Feature Importance</h2>
+                            <p>Top inputs used by the Random Forest model</p>
+                        </div>
+                        <div class="comparison-graph">
+                            <img
+                                id="feature-importance-chart"
+                                src="{{ url_for('static', filename='img/feature_importance.svg') }}"
+                                alt="Feature importance chart"
+                            >
+                        </div>
+                    </div>
+
+                    <div class="card graph-card">
+                        <div class="card-header">
+                            <h2><i class="fa-solid fa-chart-line"></i> ROC Curve</h2>
+                            <p>One-vs-rest class separation performance</p>
+                        </div>
+                        <div class="comparison-graph">
+                            <img
+                                id="roc-curve-chart"
+                                src="{{ url_for('static', filename='img/roc_curve.svg') }}"
+                                alt="ROC curve chart"
+                            >
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Deep Model Breakdown Card -->
+                <div class="card full-width-card mt-4">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-network-wired"></i> Machine Learning Pipeline & Model Architecture</h2>
+                    </div>
+                    <div class="pipeline-flow">
+                        <div class="flow-step">
+                            <div class="step-num">1</div>
+                            <h4>Raw Inputs</h4>
+                            <p>Age, Gender, Income, Education, Marital Status, Children, Home Ownership</p>
+                        </div>
+                        <div class="flow-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+                        <div class="flow-step">
+                            <div class="step-num">2</div>
+                            <h4>Feature Engineering</h4>
+                            <p>Computes <code>Household_Size</code> & <code>Income_Per_Capita</code></p>
+                        </div>
+                        <div class="flow-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+                        <div class="flow-step">
+                            <div class="step-num">3</div>
+                            <h4>ColumnTransformer</h4>
+                            <p>StandardScaler for numeric features + OneHotEncoder for categorical attributes</p>
+                        </div>
+                        <div class="flow-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+                        <div class="flow-step">
+                            <div class="step-num">4</div>
+                            <h4>Random Forest Classifier</h4>
+                            <p>100 Decision Trees predicting High, Average, Low credit ratings</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>Credit Scoring Intelligence System &bull; Powered by Scikit-Learn, Flask & Vanilla JS</p>
+        </footer>
+    </div>
+
+    <!-- Script -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

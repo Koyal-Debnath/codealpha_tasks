@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 620" role="img" aria-label="Confusion matrix chart">
+    <style>
+        .title { font: 700 26px Arial, sans-serif; fill: #0f172a; }
+        .subtitle { font: 500 14px Arial, sans-serif; fill: #64748b; }
+        .axis-title { font: 700 15px Arial, sans-serif; fill: #334155; }
+        .tick-label { font: 700 13px Arial, sans-serif; fill: #334155; }
+        .cell-value { font: 800 24px Arial, sans-serif; }
+    </style>
+    <rect width="100%" height="100%" rx="18" fill="#ffffff" />
+    <text x="70" y="48" class="title">Confusion Matrix</text>
+    <text x="70" y="74" class="subtitle">Random Forest predictions on the test split</text>
+    <text x="358.0" y="514" text-anchor="middle" class="axis-title">Predicted</text>
+    <text x="52" y="288.0" text-anchor="middle" class="axis-title" transform="rotate(-90 52 288.0)">Actual</text>
+    <text x="246.0" y="102" text-anchor="middle" class="tick-label">Average</text><text x="170" y="181.0" text-anchor="end" class="tick-label">Average</text><text x="358.0" y="102" text-anchor="middle" class="tick-label">High</text><text x="170" y="293.0" text-anchor="end" class="tick-label">High</text><text x="470.0" y="102" text-anchor="middle" class="tick-label">Low</text><text x="170" y="405.0" text-anchor="end" class="tick-label">Low</text>
+    
+                <rect x="190" y="120" width="112" height="112" fill="rgb(185,222,204)" stroke="#ffffff" stroke-width="3" />
+                <text x="246.0" y="183.0" text-anchor="middle" class="cell-value" fill="#0f172a">6</text>
+                
+                <rect x="302" y="120" width="112" height="112" fill="rgb(230,243,238)" stroke="#ffffff" stroke-width="3" />
+                <text x="358.0" y="183.0" text-anchor="middle" class="cell-value" fill="#0f172a">1</text>
+                
+                <rect x="414" y="120" width="112" height="112" fill="rgb(239,248,245)" stroke="#ffffff" stroke-width="3" />
+                <text x="470.0" y="183.0" text-anchor="middle" class="cell-value" fill="#0f172a">0</text>
+                
+                <rect x="190" y="232" width="112" height="112" fill="rgb(239,248,245)" stroke="#ffffff" stroke-width="3" />
+                <text x="246.0" y="295.0" text-anchor="middle" class="cell-value" fill="#0f172a">0</text>
+                
+                <rect x="302" y="232" width="112" height="112" fill="rgb(34,152,90)" stroke="#ffffff" stroke-width="3" />
+                <text x="358.0" y="295.0" text-anchor="middle" class="cell-value" fill="#ffffff">23</text>
+                
+                <rect x="414" y="232" width="112" height="112" fill="rgb(239,248,245)" stroke="#ffffff" stroke-width="3" />
+                <text x="470.0" y="295.0" text-anchor="middle" class="cell-value" fill="#0f172a">0</text>
+                
+                <rect x="190" y="344" width="112" height="112" fill="rgb(239,248,245)" stroke="#ffffff" stroke-width="3" />
+                <text x="246.0" y="407.0" text-anchor="middle" class="cell-value" fill="#0f172a">0</text>
+                
+                <rect x="302" y="344" width="112" height="112" fill="rgb(239,248,245)" stroke="#ffffff" stroke-width="3" />
+                <text x="358.0" y="407.0" text-anchor="middle" class="cell-value" fill="#0f172a">0</text>
+                
+                <rect x="414" y="344" width="112" height="112" fill="rgb(212,235,224)" stroke="#ffffff" stroke-width="3" />
+                <text x="470.0" y="407.0" text-anchor="middle" class="cell-value" fill="#0f172a">3</text>
+                
+</svg>
