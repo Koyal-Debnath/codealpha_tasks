@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedPredict AI — Multi-Disease Prediction System</title>
+    <meta name="description" content="AI-powered disease prediction system for Breast Cancer, Heart Disease, and Diabetes using SVM, Logistic Regression, Random Forest, and XGBoost classifiers.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="dark-theme">
+
+    <!-- Animated Background -->
+    <div class="app-background">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+        <div class="glow-orb orb-3"></div>
+        <div class="glow-orb orb-4"></div>
+        <div class="grid-overlay"></div>
+    </div>
+
+    <div class="layout-wrapper">
+
+        <!-- ── Header ── -->
+        <header class="app-header">
+            <div class="brand-container">
+                <div class="brand-icon">
+                    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h1>MedPredict <span class="brand-badge">AI</span></h1>
+                    <p>Multi-Disease Clinical Prediction System · 4 ML Algorithms · 3 UCI Datasets</p>
+                </div>
+            </div>
+            <div class="header-meta">
+                <span class="live-indicator">
+                    <span class="pulse-dot"></span>
+                    <span>Live Analysis</span>
+                </span>
+            </div>
+        </header>
+
+        <!-- ── Dataset Selector ── -->
+        <nav class="dataset-nav" id="dataset-nav">
+            {% for key, ds in datasets.items() %}
+            <button class="dataset-tab {% if loop.first %}active{% endif %}"
+                    data-key="{{ key }}"
+                    data-theme="{{ ds.color_theme }}"
+                    id="tab-{{ key }}"
+                    onclick="switchDataset('{{ key }}')">
+                <span class="tab-icon">{{ ds.icon }}</span>
+                <span class="tab-label">{{ ds.label }}</span>
+                <span class="tab-count">{{ ds.n_features }} features</span>
+            </button>
+            {% endfor %}
+            <div class="tab-slider" id="tab-slider"></div>
+        </nav>
+
+        <!-- ── Dataset Description Banner ── -->
+        <div class="dataset-banner" id="dataset-banner">
+            <div class="banner-icon" id="banner-icon">🔬</div>
+            <div class="banner-text">
+                <strong id="banner-title">Breast Cancer</strong>
+                <span id="banner-desc">UCI Wisconsin Breast Cancer — 30 tumour cell-nucleus features</span>
+            </div>
+            <div class="banner-presets">
+                <button class="btn btn-preset" id="btn-positive" onclick="loadPreset('positive')">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    <span id="btn-positive-label">Malignant Sample</span>
+                </button>
+                <button class="btn btn-preset-safe" id="btn-negative" onclick="loadPreset('negative')">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    <span id="btn-negative-label">Benign Sample</span>
+                </button>
+                <button class="btn btn-secondary" onclick="loadPreset('average')">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                    Dataset Average
+                </button>
+            </div>
+        </div>
+
+        <!-- ── Main Content ── -->
+        <main class="main-content">
+
+            <!-- Left: Feature Input Panel -->
+            <section class="card input-section">
+                <div class="card-header">
+                    <div class="header-title">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><path d="M13 8h5M13 12h5M13 16h5"/></svg>
+                        <h2>Patient Medical Measurements</h2>
+                    </div>
+                    <span class="feature-count-badge" id="feature-count-badge">-- Features</span>
+                </div>
+
+                <!-- Group Tabs (populated dynamically) -->
+                <div class="tabs-container" id="feature-tabs"></div>
+
+                <form id="prediction-form" onsubmit="handleFormSubmit(event)">
+                    <!-- Feature fields injected here -->
+                    <div id="feature-panels"></div>
+
+                    <div class="form-submit-container">
+                        <button type="submit" id="submit-btn" class="btn btn-primary btn-block">
+                            <span class="btn-text">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                                Run AI Diagnostic Analysis
+                            </span>
+                            <span class="spinner" style="display:none;"></span>
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Right: Dashboard -->
+            <section class="dashboard-section">
+
+                <!-- Result Banner -->
+                <div class="card result-card" id="result-card">
+                    <div class="result-placeholder" id="result-placeholder">
+                        <div class="placeholder-icon">
+                            <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                        </div>
+                        <h3>Ready for Diagnostic Prediction</h3>
+                        <p>Select a dataset, fill in patient values or choose a preset sample, then click <strong>Run AI Diagnostic Analysis</strong>.</p>
+                    </div>
+
+                    <div class="result-content" id="result-content" style="display:none;">
+                        <div class="result-header">
+                            <div>
+                                <span class="subhead-label">Diagnostic Output</span>
+                                <h2 id="diagnosis-title">BENIGN</h2>
+                            </div>
+                            <div class="risk-badge" id="risk-badge">Low Risk</div>
+                        </div>
+
+                        <div class="metrics-row">
+                            <div class="gauge-container">
+                                <div class="circular-progress" id="progress-circle">
+                                    <div class="value-container" id="confidence-val">--</div>
+                                </div>
+                                <span class="gauge-label">Model Confidence</span>
+                            </div>
+
+                            <div class="prob-breakdown">
+                                <div class="prob-item">
+                                    <div class="prob-header">
+                                        <span id="negative-label-text">Benign Probability</span>
+                                        <strong id="negative-prob-val">--%</strong>
+                                    </div>
+                                    <div class="progress-bar-bg">
+                                        <div class="progress-bar-fill fill-safe" id="negative-bar" style="width:0%;"></div>
+                                    </div>
+                                </div>
+                                <div class="prob-item">
+                                    <div class="prob-header">
+                                        <span id="positive-label-text">Malignant Risk</span>
+                                        <strong id="positive-prob-val">--%</strong>
+                                    </div>
+                                    <div class="progress-bar-bg">
+                                        <div class="progress-bar-fill fill-risk" id="positive-bar" style="width:0%;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Multi-Model Consensus -->
+                <div class="card consensus-card">
+                    <div class="card-header">
+                        <div class="header-title">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+                            <h3>Multi-Algorithm Consensus</h3>
+                        </div>
+                        <span class="card-subtitle" id="consensus-subtitle">Awaiting input</span>
+                    </div>
+                    <div class="models-grid" id="models-grid">
+                        <div class="model-tile" id="tile-svm">
+                            <div class="tile-header">
+                                <h4>Support Vector Machine</h4>
+                                <span class="tag tag-primary" id="svm-acc-tag">Best</span>
+                            </div>
+                            <div class="tile-body">
+                                <span class="tile-diag" id="svm-diag">--</span>
+                                <span class="tile-prob" id="svm-prob">--% Risk</span>
+                            </div>
+                        </div>
+                        <div class="model-tile" id="tile-lr">
+                            <div class="tile-header">
+                                <h4>Logistic Regression</h4>
+                                <span class="tag" id="lr-acc-tag">-- Acc</span>
+                            </div>
+                            <div class="tile-body">
+                                <span class="tile-diag" id="lr-diag">--</span>
+                                <span class="tile-prob" id="lr-prob">--% Risk</span>
+                            </div>
+                        </div>
+                        <div class="model-tile" id="tile-rf">
+                            <div class="tile-header">
+                                <h4>Random Forest</h4>
+                                <span class="tag" id="rf-acc-tag">-- Acc</span>
+                            </div>
+                            <div class="tile-body">
+                                <span class="tile-diag" id="rf-diag">--</span>
+                                <span class="tile-prob" id="rf-prob">--% Risk</span>
+                            </div>
+                        </div>
+                        <div class="model-tile" id="tile-xgb">
+                            <div class="tile-header">
+                                <h4>XGBoost Classifier</h4>
+                                <span class="tag" id="xgb-acc-tag">-- Acc</span>
+                            </div>
+                            <div class="tile-body">
+                                <span class="tile-diag" id="xgb-diag">--</span>
+                                <span class="tile-prob" id="xgb-prob">--% Risk</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Benchmark Chart -->
+                <div class="card chart-card">
+                    <div class="card-header">
+                        <div class="header-title">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                            <h3>Classifier Performance Benchmarks</h3>
+                        </div>
+                        <span class="card-subtitle" id="chart-subtitle">Test Dataset Metrics</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="benchmarkChart"></canvas>
+                    </div>
+                </div>
+
+            </section>
+        </main>
+
+        <footer class="app-footer">
+            <p><strong>Clinical Notice:</strong> MedPredict AI is an educational machine learning demonstration using UCI ML Repository datasets. It is <strong>not</strong> intended for primary clinical decision-making. Always consult a licensed medical professional.</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
